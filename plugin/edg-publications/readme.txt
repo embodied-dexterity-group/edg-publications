@@ -2,7 +2,7 @@
 Contributors: embodied-dexterity
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: MIT
 
 Shows the Embodied Dexterity Group's publication list from publications.bib on GitHub.
@@ -25,6 +25,10 @@ Shortcode options: [edg_publications src="https://..." highlight="Stuart, H"]
 Source and instructions: https://github.com/embodied-dexterity-group/edg-publications
 
 == Changelog ==
+
+= 1.0.1 =
+* Only http(s) links are shown; other link types in the .bib are ignored.
+* Image and file paths relative to the .bib (e.g. images/foo.png in the GitHub repository) now work.
 
 = 1.0.0 =
 * First release.

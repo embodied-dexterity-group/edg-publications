@@ -1,0 +1,38 @@
+name: Check publications.bib
+
+# Runs on every proposed change (pull request) and on every change to main.
+# A red cross means the .bib has a problem that would break or misreport the website;
+# the "Details" link lists each problem with its line number.
+on:
+  pull_request:
+    paths:
+      - 'publications.bib'
+      - 'images/**'
+      - 'assets/edg-publications.js'
+      - 'tools/validate-bib.js'
+      - 'tools/test/**'
+      - '.github/workflows/check-bib.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'publications.bib'
+      - 'images/**'
+      - 'assets/edg-publications.js'
+      - 'tools/validate-bib.js'
+      - 'tools/test/**'
+      - '.github/workflows/check-bib.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Self-test the checker on deliberately broken entries
+        run: node tools/validate-bib.js tools/test/bad.bib --expect-errors=9
+      - name: Check publications.bib
+        run: node tools/validate-bib.js publications.bib

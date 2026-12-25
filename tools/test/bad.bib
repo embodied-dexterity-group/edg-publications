@@ -1,0 +1,88 @@
+% Deliberately broken entries for the checker's self-test.
+% tools/validate-bib.js must report exactly 9 errors for this file:
+% duplicate key, missing title, bad year, bad category, javascript: link,
+% missing image file, bad arXiv number, "under review", unclosed brace.
+
+@article{T_dup,
+  title    = {Duplicate key, first copy},
+  author   = {Doe, Jane},
+  journal  = {Test Journal},
+  year     = {2025},
+  category = {journal}
+}
+
+@article{T_dup,
+  title    = {Duplicate key, second copy},
+  author   = {Doe, Jane},
+  journal  = {Test Journal},
+  year     = {2025},
+  category = {journal}
+}
+
+@article{T_notitle,
+  author   = {Doe, Jane},
+  journal  = {Test Journal},
+  year     = {2025},
+  category = {journal}
+}
+
+@article{T_year,
+  title    = {Five-digit year},
+  author   = {Doe, Jane},
+  journal  = {Test Journal},
+  year     = {20255},
+  category = {journal}
+}
+
+@article{T_category,
+  title    = {Unknown category},
+  author   = {Doe, Jane},
+  journal  = {Test Journal},
+  year     = {2025},
+  category = {poster}
+}
+
+@article{T_script,
+  title    = {Link that runs code},
+  author   = {Doe, Jane},
+  journal  = {Test Journal},
+  year     = {2025},
+  pdf      = {javascript:alert(1)},
+  category = {journal}
+}
+
+@article{T_image,
+  title    = {Thumbnail that is not in the repository},
+  author   = {Doe, Jane},
+  journal  = {Test Journal},
+  year     = {2025},
+  preview  = {images/does-not-exist.png},
+  category = {journal}
+}
+
+@article{T_arxiv,
+  title    = {Bad arXiv number},
+  author   = {Doe, Jane},
+  journal  = {Test Journal},
+  year     = {2025},
+  arxiv    = {https://arxiv.org/abs/2309.07360},
+  category = {journal}
+}
+
+@article{T_review,
+  title    = {Not accepted yet},
+  author   = {Doe, Jane},
+  journal  = {Test Journal},
+  year     = {2025},
+  note     = {Under review},
+  category = {journal}
+}
+
+@article{T_brace,
+  title    = {Unclosed brace in the last field},
+  author   = {Doe, Jane},
+  journal  = {Test Journal},
+  year     = {2025},
+  category = {journal},
+  note     = {this note never closes
+}
