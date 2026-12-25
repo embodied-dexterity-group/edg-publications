@@ -30,7 +30,10 @@ Open access versions of publications can be found at <a href="https://escholarsh
 Short-form <a href="https://edg.berkeley.edu/?page_id=3183">conference and workshop abstracts</a>.<br>
 Open source files are at our <a href="https://github.com/embodied-dexterity-group">GitHub page</a>.</p>
 '@
-$main = $intro + '<div class="edg-pubs" data-highlight="Stuart, H" data-updated="' + $updated + '"></div>' +
+# images/ in the repo are copied next to the preview; relative paths in the .bib resolve against data-base
+$img = Join-Path $root 'images'
+if (Test-Path $img) { Copy-Item $img (Split-Path $out) -Recurse -Force }
+$main = $intro + '<div class="edg-pubs" data-highlight="Stuart, H" data-base="http://localhost:8765/" data-updated="' + $updated + '"></div>' +
         '<script type="text/plain" id="edg-pubs-data">' + $bib.Replace('</script', '<\/script') + '</script>' +
         '</div></article>'
 

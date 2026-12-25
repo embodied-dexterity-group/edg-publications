@@ -3,7 +3,7 @@
  * Plugin Name:       EDG Publications
  * Plugin URI:        https://github.com/embodied-dexterity-group/edg-publications
  * Description:       Shows the lab's publication list from a BibTeX file on GitHub. Add the shortcode [edg_publications] to any page.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Embodied Dexterity Group
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class EDG_Publications {
 
-	const VERSION     = '1.0.0';
+	const VERSION     = '1.0.1';
 	const OPTION      = 'edg_pubs_settings';
 	const LAST_GOOD   = 'edg_pubs_last_good';
 	const TRANSIENT   = 'edg_pubs_cache_';
@@ -91,6 +91,8 @@ final class EDG_Publications {
 		if ( ! empty( $data['updated'] ) ) {
 			$out .= ' data-updated="' . esc_attr( date_i18n( 'F Y', (int) $data['updated'] ) ) . '"';
 		}
+		$base = ! empty( $data['base'] ) ? $data['base'] : substr( $atts['src'], 0, strrpos( $atts['src'], '/' ) + 1 );
+		$out .= ' data-base="' . esc_url( $base ) . '"';
 		$out .= '><noscript><p>' . esc_html__( 'Please enable JavaScript to see the publication list, or download it as BibTeX:', 'edg-publications' )
 			. ' <a href="' . esc_url( $atts['src'] ) . '">publications.bib</a></p></noscript></div>';
 		// Raw BibTeX inside a non-executable script tag; only "</script" needs neutralising.
@@ -139,6 +141,8 @@ final class EDG_Publications {
 			}
 			$data = array(
 				'src'     => $src,
+				// folder of the fetched file: relative paths in the .bib (e.g. images/foo.png) resolve against it
+				'base'    => substr( $fetch, 0, strrpos( $fetch, '/' ) + 1 ),
 				'bib'     => self::resolve_previews( $body ),
 				'fetched' => time(),
 				'updated' => $updated,

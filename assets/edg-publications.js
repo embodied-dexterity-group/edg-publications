@@ -55,7 +55,7 @@
         }
         fields[name] = val.replace(/\s+/g, ' ').trim();
       }
-      out.push({ type: type, key: head[2], f: fields });
+      out.push({ type: type, key: head[2], f: fields, at: at });
       i = p;
     }
     return out;
@@ -195,7 +195,25 @@
     return lines.join('\n');
   }
 
-  function linkUrl(u) { return /^https?:\/\//.test(u) ? u : 'https://doi.org/' + u; }
+  // Only http(s) links are ever written into the page: javascript:, data: and other schemes are dropped.
+  // Relative paths such as images/foo.png resolve against `base`, the folder that holds the .bib file.
+  function safeUrl(u, base) {
+    if (!u) return '';
+    var abs;
+    try { abs = base ? new URL(String(u).trim(), base) : new URL(String(u).trim()); } catch (e) { return ''; }
+    return (abs.protocol === 'https:' || abs.protocol === 'http:') ? abs.href : '';
+  }
+  function doiUrl(d) {
+    if (!d) return '';
+    d = String(d).trim().replace(/^doi:\s*/i, '');
+    if (/^[a-z][a-z0-9+.-]*:/i.test(d)) return safeUrl(d);          // a full https://doi.org/... link
+    return 'https://doi.org/' + d.split('/').map(encodeURIComponent).join('/');
+  }
+  var ARXIV_ID = /^([a-z-]+(\.[a-z]{2})?\/)?\d{4}\.?\d{3,5}(v\d+)?$/i;
+  function arxivUrl(id) {
+    id = String(id || '').trim().replace(/^arxiv:\s*/i, '');
+    return ARXIV_ID.test(id) ? 'https://arxiv.org/abs/' + id : '';
+  }
 
   // ---------------------------------------------------------------- render
   function render(root, entries, opts) {
@@ -269,7 +287,9 @@
       }
       var id = 'edg-' + e.key.replace(/[^\w-]/g, '');
       var title = tex(f.title);
-      var mainUrl = f.doi ? linkUrl(f.doi) : f.url || f.html || (f.arxiv ? 'https://arxiv.org/abs/' + f.arxiv : '') || f.preprint || '';
+      var U = function (k) { return safeUrl(f[k], opts.base); };
+      var arx = arxivUrl(f.arxiv);
+      var mainUrl = doiUrl(f.doi) || U('url') || U('html') || arx || U('preprint') || '';
       // "2026 IEEE International Conference ..." -> drop the leading year; the date follows anyway
       var venue = tex(f.journal || f.booktitle || f.howpublished || '').replace(/^(19|20)\d\d\s+/, '');
       if (e.type === 'phdthesis') venue = 'PhD thesis, ' + tex(f.school);
@@ -282,8 +302,9 @@
       // aside: badge + thumbnail
       html.push('<div class="edg-aside">');
       if (abbr) html.push('<span class="edg-badge edg-badge--' + e.group + '">' + esc(abbr) + '</span>');
-      if (f.preview) {
-        var img = '<img class="edg-thumb" src="' + esc(f.preview) + '" alt="" loading="lazy" decoding="async">';
+      var thumb = U('preview');
+      if (thumb) {
+        var img = '<img class="edg-thumb" src="' + esc(thumb) + '" alt="" loading="lazy" decoding="async">';
         html.push(mainUrl ? '<a href="' + esc(mainUrl) + '" tabindex="-1" aria-hidden="true">' + img + '</a>' : img);
       }
       html.push('</div>');
@@ -303,13 +324,14 @@
       if (f.abstract) btns.push('<button type="button" class="edg-btn" data-toggle="abs" aria-expanded="false" aria-controls="' + id + '-abs">Abs</button>');
       btns.push('<button type="button" class="edg-btn" data-toggle="bib" aria-expanded="false" aria-controls="' + id + '-bib">Bib</button>');
       function a(label, url) { if (url) btns.push('<a class="edg-btn" href="' + esc(url) + '" target="_blank" rel="noopener">' + label + '</a>'); }
-      a('PDF', f.pdf);
-      a('arXiv', f.arxiv ? 'https://arxiv.org/abs/' + f.arxiv : '');
-      a('Preprint', f.preprint && f.preprint !== mainUrl ? f.preprint : '');
-      a('Code', f.code);
-      a('Video', f.video);
-      a('Press', f.press);
-      a('HTML', f.html && f.html !== mainUrl ? f.html : '');
+      var pre = U('preprint'), htm = U('html');
+      a('PDF', U('pdf'));
+      a('arXiv', arx);
+      a('Preprint', pre !== mainUrl ? pre : '');
+      a('Code', U('code'));
+      a('Video', U('video'));
+      a('Press', U('press'));
+      a('HTML', htm !== mainUrl ? htm : '');
       html.push('<div class="edg-links">' + btns.join('') + '</div>');
       if (f.abstract) html.push('<div class="edg-panel edg-abs" id="' + id + '-abs" hidden><p>' + esc(tex(f.abstract)) + '</p></div>');
       html.push('<div class="edg-panel edg-bib" id="' + id + '-bib" hidden><pre>' + esc(bibtexOf(e)) +
@@ -388,11 +410,13 @@
   // ---------------------------------------------------------------- boot
   function boot() {
     Array.prototype.forEach.call(document.querySelectorAll('.edg-pubs'), function (root) {
-      var opts = { highlight: root.getAttribute('data-highlight'), updated: root.getAttribute('data-updated') };
+      var opts = { highlight: root.getAttribute('data-highlight'), updated: root.getAttribute('data-updated'),
+                   base: root.getAttribute('data-base') || '' };
       var inline = document.getElementById(root.getAttribute('data-inline') || 'edg-pubs-data');
       if (inline) { render(root, parseBib(inline.textContent), opts); return; }
       var src = root.getAttribute('data-src');
       if (!src) return;
+      if (!opts.base) opts.base = new URL(src, location.href).href;
       root.innerHTML = '<p class="edg-status">Loading publications\u2026</p>';
       fetch(src, { cache: 'no-cache' }).then(function (r) {
         if (!r.ok) throw new Error(r.status);
@@ -401,7 +425,10 @@
         .catch(function () { root.innerHTML = '<p class="edg-status">The publication list could not be loaded.</p>'; });
     });
   }
+  var api = { parseBib: parseBib, tex: tex, splitTop: splitTop, safeUrl: safeUrl, doiUrl: doiUrl,
+              arxivUrl: arxivUrl, ARXIV_ID: ARXIV_ID, monthNum: monthNum };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;   // used by tools/validate-bib.js
+  if (typeof document === 'undefined') return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-
-  window.EDGPubs = { parseBib: parseBib, tex: tex };
+  window.EDGPubs = api;
 })();

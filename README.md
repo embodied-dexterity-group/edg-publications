@@ -3,6 +3,8 @@
 Master publication list for the [Embodied Dexterity Group](https://edg.berkeley.edu) website.
 The site's Publications page is rendered from [`publications.bib`](publications.bib).
 
+**Lab members:** see [CONTRIBUTING.md](CONTRIBUTING.md) for how to suggest a change from your browser. Every proposed change is checked automatically (`tools/validate-bib.js`, run by `.github/workflows/check-bib.yml`) before it can be approved.
+
 ## Adding a paper
 
 Add one BibTeX entry to `publications.bib` (any section; the page sorts by year and month).
@@ -19,7 +21,7 @@ Optional website fields:
 | `pdf`, `code`, `video` | **PDF**, **Code**, **Video** buttons |
 | `html` | the paper's own page on edg.berkeley.edu → **HTML** button |
 | `press` | news story URL → **Press** button |
-| `preview` | thumbnail image URL |
+| `preview` | thumbnail image URL, or a path to a file in [`images/`](images) |
 | `award` | highlighted line with a star |
 | `abstract` | **Abs** button |
 | `abbr` | overrides the venue badge text (e.g. `RA-L`) |
@@ -41,6 +43,8 @@ When `assets/` or the plugin changes, bump `Version:` and `const VERSION` in `ed
 - `publications.bib`: the list
 - `plugin/edg-publications/`: the WordPress plugin (the build script copies `assets/` into the zip)
 - `tools/build-plugin.ps1`: builds the plugin zip
+- `tools/validate-bib.js`: checks `publications.bib` (Node.js; `tools/test/bad.bib` is its self-test)
+- `images/`: thumbnails uploaded by lab members
 - `assets/edg-publications.js`, `assets/edg-publications.css`: the page's script and styles
 - `tools/build-preview.ps1`: builds `preview/index.html` (the live site's header and menu with the new list) for checking changes locally
 - `tools/serve-preview.ps1`: serves the preview at http://localhost:8765/
