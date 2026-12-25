@@ -22,15 +22,17 @@ $js   = [IO.File]::ReadAllText((Join-Path $root 'assets\edg-publications.js'), $
 $bib  = [IO.File]::ReadAllText((Join-Path $root 'publications.bib'), $enc)
 $updated = (Get-Item (Join-Path $root 'publications.bib')).LastWriteTime.ToString('MMMM yyyy', [Globalization.CultureInfo]::InvariantCulture)
 
+# Same structure WordPress uses for a Page, so the theme styles it the same way.
 $intro = @'
-<div class="archive-description"><h1 class="archive-title">Publications</h1>
+<article class="page type-page status-publish entry"><header class="entry-header"><h1 class="entry-title">Publications</h1></header><div class="entry-content">
 <p>Research videos can be found at our <a href="https://www.youtube.com/channel/UCLlUI19UNB1nbVIMCL7yO8Q">YouTube channel</a>.<br>
 Open access versions of publications can be found at <a href="https://escholarship.org/search/?q=author%3AStuart%2C%20Hannah">eScholarship</a>.<br>
 Short-form <a href="https://edg.berkeley.edu/?page_id=3183">conference and workshop abstracts</a>.<br>
-Open source files are at our <a href="https://github.com/embodied-dexterity-group">GitHub page</a>.</p></div>
+Open source files are at our <a href="https://github.com/embodied-dexterity-group">GitHub page</a>.</p>
 '@
 $main = $intro + '<div class="edg-pubs" data-highlight="Stuart, H" data-updated="' + $updated + '"></div>' +
-        '<script type="text/plain" id="edg-pubs-data">' + $bib.Replace('</script', '<\/script') + '</script>'
+        '<script type="text/plain" id="edg-pubs-data">' + $bib.Replace('</script', '<\/script') + '</script>' +
+        '</div></article>'
 
 # 3. swap the main column and add our CSS/JS
 $m = [regex]::Match($shell, '(<main class="content"[^>]*>)[\s\S]*?(</main>)')

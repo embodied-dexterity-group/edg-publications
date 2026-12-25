@@ -1,4 +1,5 @@
-# generated locally by tools/build-preview.ps1
+# generated locally by tools/build-preview.ps1 and tools/build-plugin.ps1
 preview/
+dist/
 # Claude Code personal settings
 .claude/settings.local.json

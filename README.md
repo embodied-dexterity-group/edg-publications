@@ -27,9 +27,20 @@ Optional website fields:
 When a preprint is published, move its arXiv/TechRxiv link onto the published entry and delete the preprint entry.
 Entry keys match the keys in the PI's CV `.bib` files.
 
+## WordPress plugin
+
+`plugin/edg-publications/` is a small WordPress plugin. Build the uploadable zip with
+`powershell -File tools\build-plugin.ps1` (writes `dist\edg-publications-<version>.zip`), then in WordPress
+use **Plugins → Add New → Upload Plugin** and put the shortcode `[edg_publications]` on a page.
+It reads `publications.bib` from this repository, checks for changes every 30 minutes
+(**Settings → EDG Publications** has a "Reload from GitHub now" button), and keeps showing the last good copy if GitHub is unreachable.
+When `assets/` or the plugin changes, bump `Version:` and `const VERSION` in `edg-publications.php`, rebuild and upload again.
+
 ## Files
 
 - `publications.bib`: the list
+- `plugin/edg-publications/`: the WordPress plugin (the build script copies `assets/` into the zip)
+- `tools/build-plugin.ps1`: builds the plugin zip
 - `assets/edg-publications.js`, `assets/edg-publications.css`: the page's script and styles
 - `tools/build-preview.ps1`: builds `preview/index.html` (the live site's header and menu with the new list) for checking changes locally
 - `tools/serve-preview.ps1`: serves the preview at http://localhost:8765/
